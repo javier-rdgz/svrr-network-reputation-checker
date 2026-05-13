@@ -1,4 +1,4 @@
-# Proyecto_SVRR — Sistema de Verificación de Reputación de Red
+# SVRR — Sistema de Verificación de Reputación de Red
 
 Proyecto desarrollado en **Python 3.11.7** para verificar la reputación pública de **IPs, dominios y URLs** mediante fuentes OSINT. El sistema normaliza la entrada, resuelve dominios a IPs, consulta DNSBLs/APIs/feeds, genera hallazgos estructurados, calcula un score de riesgo de 0 a 100 y crea un informe PDF con ReportLab.
 
