@@ -216,4 +216,9 @@ No deben subirse al repositorio:
 
 ## Licencia
 
-Añade aquí la licencia que quieras usar antes de publicar el repositorio. Para portfolio suele ser recomendable elegir explícitamente una licencia o indicar “Todos los derechos reservados” si no quieres permitir reutilización libre.
+
+Este proyecto se publica bajo la licencia MIT.
+
+Puedes consultar los términos completos en el archivo [LICENSE](LICENSE).
+
+Nota: este repositorio no incluye logos, marcas, claves API, informes generados ni información privada de terceros. El proyecto se publica como versión técnica y genérica del sistema SVRR.
