@@ -1,0 +1,57 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# =========================
+# Entornos virtuales
+# =========================
+.venv/
+venv/
+env/
+
+# =========================
+# Cachés y herramientas
+# =========================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Archivos de sistema / editor
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# =========================
+# Variables de entorno / secretos
+# =========================
+.env
+*.env
+secrets.*
+*.key
+
+# =========================
+# Informes generados
+# =========================
+SVRR/data/reports/*
+!SVRR/data/reports/.gitkeep
+*.pdf
+
+# =========================
+# Recursos corporativos o locales
+# =========================
+SVRR/assets/*
+!SVRR/assets/.gitkeep
+SVRR/assets/logo_tss.png
+SVRR/assets/logo.png
+SVRR/assets/*tss*
+SVRR/assets/*TSS*
+SVRR/assets/*empresa*
+SVRR/assets/*company*

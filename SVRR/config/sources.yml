@@ -1,0 +1,217 @@
+# svrr/config/sources.yml
+
+version: 1
+
+globals:
+  allow_private_ips: false        
+  enable_ipv4: true
+  enable_ipv6: true
+
+  concurrency:
+    max_workers: 12                
+
+  dns:
+    timeout_s: 2.0
+    query_txt_by_default: true     
+
+  http:
+    timeout_s: 8.0
+
+  cache:
+    enabled: true
+    ttl_s: 3600                   
+
+
+precheck:
+  bogon_dns:
+    enabled: true
+    check_id: bogon_cymru_dns
+    name: "Team Cymru - Bogons via DNS"
+    zones:
+      ipv4: "v4.fullbogons.cymru.com"
+      ipv6: "v6.fullbogons.cymru.com"
+    listed_a_values: ["127.0.0.2"]   
+    query_txt: true                  
+    timeout_s: 1.5
+    stop_on_hit: true                
+    weight: 0
+    finding_type: "bogon"
+
+
+sources:
+  dnsbl_blocklistde:
+    enabled: true
+    kind: dnsbl
+    name: "Blocklist.de DNSBL"
+    zone: "bl.blocklist.de"
+    supports:
+      ipv4: true
+      ipv6: false                    
+      domain: false                  
+    query:
+      record: "A"
+      query_txt: true                
+      hit_if_any_a: true             
+    timeout_s: 2.0
+    weight: 15
+    finding_type: "abuse"
+
+
+  dnsbl_dronebl:
+    enabled: true
+    kind: dnsbl
+    name: "DroneBL DNSBL"
+    zone: "dnsbl.dronebl.org"
+    supports:
+      ipv4: true
+      ipv6: false                  
+      domain: false
+    query:
+      record: "A"
+      query_txt: true               
+      hit_if_any_a: true
+    timeout_s: 2.0
+    weight: 15
+    finding_type: "abuse"
+
+
+  dnsbl_spamcop_scbl:
+    enabled: true
+    kind: dnsbl
+    name: "SpamCop Blocking List (SCBL)"
+    zone: "bl.spamcop.net"
+    supports:
+      ipv4: true
+      ipv6: false                 
+      domain: false
+    query:
+      record: "A"
+      query_txt: true
+      hit_a_values: ["127.0.0.2"]    
+    timeout_s: 2.0
+    weight: 10
+    finding_type: "spam"
+
+
+  api_threatfox:
+    enabled: true
+    kind: api
+    name: "ThreatFox (abuse.ch)"
+    base_url: "https://threatfox-api.abuse.ch"
+    endpoint: "/api/v1/"
+    method: "POST"
+    auth:
+      header: "Auth-Key"
+      env: "ABUSECH_AUTH_KEY"
+    supports:
+      ipv4: true
+      ipv6: true                     
+      domain: false                  
+    rate_limit:
+      max_requests_per_minute: 60
+    timeout_s: 8.0
+    weight: 30
+    finding_type: "malware"
+    request:
+      mode: "json_body"
+      body_template:
+        query: "search_ioc"
+        search_term: "{ip}"
+        exact_match: false
+
+
+  api_urlhaus_host:
+    enabled: true
+    kind: api
+    name: "URLhaus (abuse.ch) - host"
+    base_url: "https://urlhaus-api.abuse.ch"
+    endpoint: "/v1/host/"
+    method: "POST"
+    auth:
+      header: "Auth-Key"
+      env: "ABUSECH_AUTH_KEY"
+    supports:
+      ipv4: true
+      ipv6: false                   
+      domain: true                   
+    rate_limit:
+      max_requests_per_minute: 60
+    timeout_s: 8.0
+    weight: 25
+    finding_type: "malware"
+    request:
+      mode: "form"
+      form_field: "host"             
+
+
+  api_hunting_fplist:
+    enabled: true
+    kind: api
+    name: "abuse.ch Hunting API - False Positive List"
+    base_url: "https://hunting-api.abuse.ch"
+    endpoint: "/api/v1/"
+    method: "POST"
+    auth:
+      header: "Auth-Key"
+      env: "ABUSECH_AUTH_KEY"
+    supports:
+      ipv4: true
+      ipv6: true
+      domain: true                  
+    rate_limit:
+      max_requests_per_minute: 30
+    timeout_s: 8.0
+    weight: 0
+    role: "fplist"                   
+    request:
+      mode: "json_body"
+      body_template:
+        query: "get_fplist"
+        format: "json"
+
+
+  feed_feodo_tracker_ioc_json:
+    enabled: true
+    kind: feed
+    name: "Feodo Tracker - IOC list (JSON)"
+    url: "https://feodotracker.abuse.ch/downloads/ipblocklist.json"
+    feed_format: "json"
+    refresh_interval_s: 86400        
+    timeout_s: 10.0
+    supports:
+      ipv4: true
+      ipv6: true                     
+      domain: false
+    weight: 35
+    finding_type: "malware"
+    parse:
+      mode: "object_list"
+      list_path: "$"                 
+      ip_field: "ip_address"
+      evidence_fields:
+        - "malware"
+        - "as_name"
+        - "country"
+        - "first_seen"
+        - "last_online"
+        - "port"
+        - "status"
+        - "hostname"
+  
+  
+  feed_feodo_tracker_recommended_json:
+    enabled: false
+    kind: feed
+    name: "Feodo Tracker - recommended blocklist (JSON)"
+    url: "https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json"
+    feed_format: "json"
+    refresh_interval_s: 86400
+    timeout_s: 10.0
+    supports:
+      ipv4: true
+      ipv6: true
+      domain: false
+    weight: 45
+    finding_type: "malware"
+    parse:
+      mode: "ip_list_auto"          

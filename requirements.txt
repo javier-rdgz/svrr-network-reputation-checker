@@ -1,0 +1,6 @@
+certifi==2026.1.4
+charset-normalizer==3.4.4
+dnspython==2.8.0
+pillow==12.1.0
+PyYAML==6.0.3
+reportlab==4.4.9
